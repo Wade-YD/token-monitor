@@ -491,8 +491,8 @@
   }
 
   function sessionRowDetailAvailable(row) {
-    return ['claude', 'codebuddy', 'codex', 'opencode', 'dsh', 'workbuddy', 'pi', 'omp', 'senpi'].includes(row?.client)
-      || (row?.client === 'reasonix' && row.sessionDetailAvailable === true);
+    return ['claude', 'codebuddy', 'codex', 'opencode', 'dsh', 'workbuddy', 'pi', 'omp', 'senpi', 'zcode'].includes(row?.client)
+      || (row?.client === 'reasonix' && row?.sessionDetailAvailable === true);
   }
 
   function nativeSessionRow(session, key, options, now) {
