@@ -347,6 +347,16 @@ function readControllerSource() {
   return fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'electron', 'edgeAutoHideController.js'), 'utf8');
 }
 
+test('main.js never touches the controller-private edge state', () => {
+  // The state machine moved into edgeAutoHideController.js; main.js has no
+  // edgeAutoHideState binding, so any direct reference there is a ReferenceError
+  // at window creation (the v0.97.0 rebase resurrected one such line by unioning
+  // a refactor's before/after sides - the app started with a blank renderer).
+  const code = stripComments(readMainSource());
+  assert.doesNotMatch(code, /\bedgeAutoHideState\b/,
+    'main.js must reach the state machine only through the edgeAutoHide facade');
+});
+
 
 test('the geometry guard is the only writer and rejects non-finite coordinates', () => {
   const controllerSource = readControllerSource();
