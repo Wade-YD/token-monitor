@@ -105,14 +105,18 @@ test('readSessionDetail(zcode) degrades when the database is missing or corrupt'
 });
 
 test('the renderer whitelists zcode in both detail gates', () => {
-  // v0.69 moved the client whitelist behind sessionRows.sessionRowDetailAvailable;
-  // app.js gates on that helper and the keydown handler still names zcode directly.
+  // v0.69 moved the client whitelist behind sessionRows.sessionRowDetailAvailable.
+  // v0.101.0 finished the job: the click AND keydown paths both gate on that
+  // helper now, so no literal `client !== 'zcode'` survives in app.js. What must
+  // hold is (a) both gates go through the helper and (b) the helper itself
+  // carries zcode.
   const app = fs.readFileSync(
     path.join(__dirname, '..', '..', 'src', 'electron', 'renderer', 'app.js'),
     'utf8'
   );
-  assert.match(app, /sessionRowsApi\.sessionRowDetailAvailable\(\{ client, sessionDetailAvailable \}\)/);
-  assert.match(app, /client !== 'zcode'\) return;/);
+  const gateCalls = app.match(/sessionRowsApi\.sessionRowDetailAvailable\(/g) || [];
+  assert.ok(gateCalls.length >= 2, `both renderer gates must call the helper (found ${gateCalls.length})`);
+  assert.doesNotMatch(app, /client !== 'zcode'\) return;/, 'no literal zcode whitelist should remain in app.js');
   const sessionRows = fs.readFileSync(
     path.join(__dirname, '..', '..', 'src', 'electron', 'renderer', 'sessionRows.js'),
     'utf8'
