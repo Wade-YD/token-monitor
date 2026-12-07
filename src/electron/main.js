@@ -8072,7 +8072,12 @@ function createWindow(boundsOverride, options = {}) {
   });
   const onBoundsChange = () => { persistBoundsSoon(); syncTaskbarZOrder(); };
   for (const eventName of ['resize', 'resized', 'move', 'moved']) win.on(eventName, onBoundsChange);
+  // Round 23 (Oracle P1-1): the resolver's stale write-back shape had dropped
+  // these two upstream listeners somewhere at or before round 22; restore the
+  // full v0.107.0 block so a hidden-then-shown window re-syncs taskbar z-order.
+  win.on('show', syncTaskbarZOrder);
   win.on('restore', syncTaskbarZOrder);
+  win.on('hide', stopTaskbarZOrderKeeper);
   win.on('minimize', stopTaskbarZOrderKeeper);
   win.on('close', (event) => {
     if (quitRequested) return;
