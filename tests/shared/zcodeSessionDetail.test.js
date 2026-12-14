@@ -121,5 +121,8 @@ test('the renderer whitelists zcode in both detail gates', () => {
     path.join(__dirname, '..', '..', 'src', 'electron', 'renderer', 'sessionRows.js'),
     'utf8'
   );
-  assert.match(sessionRows, /\['claude',[^\]]*'zcode'\]\.includes\(row\?\.client\)/);
+  // v0.109.0 prepended 'antigravity' to the list; pin BOTH ends of the union
+  // (upstream's newest client and our zcode) so a future conflict resolution
+  // cannot silently drop either side again.
+  assert.match(sessionRows, /\['antigravity',[^\]]*'zcode'\]\.includes\(row\?\.client\)/);
 });
