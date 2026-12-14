@@ -2034,9 +2034,11 @@ function createDisplayDock(deps, fixedDisplay) {
     // bare notification - the page reports that it heard the press and nothing
     // more.
     // round 24: v0.109.0 routes every channel through the per-dock `ipc`
-    // wrapper (registerChannel above), so the ack must ride it too - a raw
-    // ipcMain.on would bypass the docks map and never be cleaned up when a
-    // display's dock is rebuilt.
+    // wrapper (registerChannel above). The ack must ride it too: a raw
+    // ipcMain.on would bypass the docks map, so the handler could not tell
+    // which display's dock owns the sender. (ipcChannels only dedupes
+    // registration; it never removes listeners - routing to the live dock is
+    // the point, not cleanup.)
     ipc.on('edgeDock:inputAck', (event) => {
       const surface = surfaceFor(event.sender);
       if (surface) inputHeal.lastAckAt[surface] = Date.now();

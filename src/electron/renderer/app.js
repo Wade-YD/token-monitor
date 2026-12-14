@@ -17347,7 +17347,9 @@ els.breakdown.addEventListener('click', (event) => {
   const key = rowEl.dataset.key || '';            // "session:<client>:<sessionId>"
   const client = rowEl.dataset.client || '';
   if (!sessionRowsApi.sessionRowDetailAvailable({ client, sessionDetailAvailable: rowEl.dataset.reasonixDetail === 'true' })) return;
-  if (client === 'reasonix' && rowEl.dataset.detailUnavailable === 'true') return;
+  // round 24 (Oracle P2-3): the old `dataset.detailUnavailable` guard was dead -
+  // nothing ever writes that dataset field (detailUnavailable is a local in
+  // periodContentAvailability, not a row attribute).
   const match = key.match(/^session:([^:]+):(.+)$/);
   if (!match) return;
   const sessionId = client === 'reasonix' ? `reasonix:${match[2]}` : match[2];
